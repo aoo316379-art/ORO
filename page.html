@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أورو برجر | تجربة الطعم السينمائي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --dark: #070707;
+            --dark-surface: #111111;
+            --dark-card: #161616;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Cinematic Film Grain Overlay */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+        /* Navbar */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+        }
+
+        header.scrolled {
+            background: rgba(7, 7, 7, 0.92);
+            backdrop-filter: blur(15px);
+            padding: 15px 6%;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        nav {
+            display: flex;
+            gap: 35px;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: 0.3s;
+        }
+
+        nav a:hover::after { width: 100%; }
+        nav a:hover { color: var(--gold); }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #aa8212);
+            color: #000;
+            padding: 10px 26px;
+            border-radius: 50px;
+            font-weight: 800;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .cart-btn {
+            position: relative;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--text);
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .cart-btn:hover { background: var(--gold); color: #000; }
+
+        .cart-count {
+            background: var(--gold);
+            color: #000;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .cart-btn:hover .cart-count { background: #000; color: var(--gold); }
+
+        /* Hero Section - Cinematic Ken Burns Effect */
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+            animation: kenBurns 20s ease-in-out infinite alternate;
+            filter: brightness(0.45) contrast(1.1);
+            z-index: -2;
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.15) translate(-1%, -1%); }
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(7,7,7,0.85) 100%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            padding: 0 20px;
+            animation: fadeUp 1.2s ease forwards;
+        }
+
+        .hero-subtitle {
+            color: var(--gold);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: inline-block;
+            border-bottom: 1px solid var(--gold);
+            padding-bottom: 5px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 5.2rem);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            text-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #d0d0d0;
+            margin-bottom: 35px;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.4);
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cinematic Parallax Story Section */
+        .story {
+            padding: 120px 6%;
+            background: var(--dark-surface);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 60px;
+            align-items: center;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .story-img-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.7);
+        }
+
+        .story-img-wrap img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+            display: block;
+        }
+
+        .story-img-wrap:hover img { transform: scale(1.08); }
+
+        .story-badge {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .story-badge h3 { color: var(--gold); font-size: 1.8rem; font-weight: 900; }
+        .story-badge p { font-size: 0.85rem; color: #ddd; }
+
+        .story-text h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .story-text h2 span { color: var(--gold); }
+
+        .story-text p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+
+        /* Cinematic Menu Section */
+        .menu {
+            padding: 120px 6%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header span {
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 0.95rem;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-top: 10px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 35px;
+        }
+
+        .menu-card {
+            background: var(--dark-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-12px);
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(212, 175, 55, 0.1);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 260px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .menu-card:hover .card-img img { transform: scale(1.12); }
+
+        .tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--gold);
+            color: #000;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-header h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .price {
+            color: var(--gold);
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        .card-body p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 48px;
+        }
+
+        .add-btn {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .add-btn:hover {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+        }
+
+        /* Full-width Cinematic Banner */
+        .cinematic-banner {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=2000&auto=format&fit=crop') center/cover fixed no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cinematic-banner h2 {
+            font-size: clamp(2rem, 4.5vw, 3.8rem);
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .cinematic-banner p {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            max-width: 700px;
+            margin-bottom: 30px;
+        }
+
+        /* Gallery Section */
+        .gallery {
+            padding: 100px 6%;
+            background: var(--dark-surface);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s ease, filter 0.5s ease;
+            filter: brightness(0.85);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+            filter: brightness(1.05);
+        }
+
+        /* Cart Sidebar */
+        .cart-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.4s;
+        }
+
+        .cart-overlay.active { opacity: 1; pointer-events: all; }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            left: -420px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: #121212;
+            border-right: 1px solid rgba(212, 175, 55, 0.3);
+            z-index: 2001;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cart-drawer.active { left: 0; }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.04);
+            padding: 12px 15px;
+            border-radius: 12px;
+        }
+
+        .cart-item-info h4 { font-size: 1rem; margin-bottom: 4px; }
+        .cart-item-info span { color: var(--gold); font-weight: 700; font-size: 0.9rem; }
+
+        .remove-item {
+            background: rgba(255, 60, 60, 0.15);
+            color: #ff4d4d;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .cart-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .cart-total span:last-child { color: var(--gold); }
+
+        /* Reservation & Footer */
+        footer {
+            padding: 80px 6% 40px;
+            background: #050505;
+            border-top: 1px solid rgba(212, 175, 55, 0.15);
+            text-align: center;
+        }
+
+        .footer-logo { font-size: 2rem; font-weight: 900; margin-bottom: 15px; }
+        .footer-logo span { color: var(--gold); }
+        .footer-info { color: var(--text-muted); margin-bottom: 30px; line-height: 1.8; }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 25px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="film-grain"></div>
+
+    <!-- Header -->
+    <header id="header">
+        <a href="#" class="logo">ORO <span>BURGER</span></a>
+        <nav>
+            <a href="#home">الرئيسية</a>
+            <a href="#story">قصتنا</a>
+            <a href="#menu">قائمة الطعام</a>
+            <a href="#gallery">المعرض</a>
+            <a href="#contact">التواصل</a>
+        </nav>
+        <button class="cart-btn" onclick="toggleCart()">
+            <span>السلة</span>
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-subtitle">فن الطهي الفاخر منذ 2018</span>
+            <h1>ليس مجرد برجر،<br>بل <span style="color:var(--gold)">تجربة سينمائية</span></h1>
+            <p>نقدم لك أجود أنواع لحوم الواغيو والأنغوس المشوية على اللهب الحي، مع أجبان أوروبية فاخرة وصلصات محضرة يومياً في مطبخنا الخاص.</p>
+            <div class="hero-actions">
+                <a href="#menu" class="btn-gold">استكشف القائمة</a>
+                <a href="#story" class="btn-outline">شاهد القصة</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Story Section -->
+    <section class="story" id="story">
+        <div class="story-grid">
+            <div class="story-img-wrap reveal">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1200&auto=format&fit=crop" alt="برجر فاخر">
+                <div class="story-badge">
+                    <h3>100%</h3>
+                    <p>لحم واغيو طازج يومياً</p>
+                </div>
+            </div>
+            <div class="story-text reveal">
+                <h2>شغف التفاصيل يصنع <span>الفرق الحقيقي</span></h2>
+                <p>في "أورو برجر"، نعامل كل وجبة وكأنها مشهد في فيلم عالمي. بدءاً من خبز البريوش المخبوز على الزبدة الفرنسية، وصولاً إلى اللحوم المعتّقة التي تُشوى بدقة متناهية للحفاظ على عصارتها الغنية.</p>
+                <p>أجواؤنا الهادئة وإضاءتنا الدافئة صُممت لتمنحك لحظات لا تُنسى مع من تحب.</p>
+                <a href="#menu" class="btn-gold">اطلب الآن</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="menu" id="menu">
+        <div class="section-header reveal">
+            <span>تشكيلة الشيف المختارة</span>
+            <h2>قائمة الطعام الفاخرة</h2>
+        </div>
+
+        <div class="menu-grid">
+            <!-- Item 1 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <span class="tag">الأكثر مبيعاً</span>
+                    <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=1000&auto=format&fit=crop" alt="ترافل واغيو">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>ترافل واغيو برجر</h3>
+                        <span class="price">18,000 د.ع</span>
+                    </div>
+                    <p>شريحة لحم واغيو 200 غرام، جبنة سويسرية ذائبة، بصل مكرمل، وصوص الترافل الأسود الفاخر.</p>
+                    <button class="add-btn" onclick="addToCart('ترافل واغيو برجر', 18000)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <span class="tag">توقيع الشيف</span>
+                    <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=1000&auto=format&fit=crop" alt="أورو غولد">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>أورو سموكي برجر</h3>
+                        <span class="price">15,500 د.ع</span>
+                    </div>
+                    <p>لحم أنغوس مدخن، شيدر معتّق، شرائح بيكون بقري مقرمش، وصوص الباربكيو بالعسل.</p>
+                    <button class="add-btn" onclick="addToCart('أورو سموكي برجر', 15500)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=1000&auto=format&fit=crop" alt="كلاسيك رويال">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>كلاسيك رويال</h3>
+                        <span class="price">12,000 د.ع</span>
+                    </div>
+                    <p>شريحتين سماش برجر، دبل جبن أمريكي، مخلل منزلي، خس مقرمش، وصوص أورو السري.</p>
+                    <button class="add-btn" onclick="addToCart('كلاسيك رويال', 12000)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?q=80&w=1000&auto=format&fit=crop" alt="تشيكن كرسبي">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>غولد كرسبي تشيكن</h3>
+                        <span class="price">11,500 د.ع</span>
+                    </div>
+                    <p>صدر دجاج مقرمش بتتبيلة خاصة، كول سلو طازج، جبن شيدر، ومايونيز بالثوم المشوي.</p>
+                    <button class="add-btn" onclick="addToCart('غولد كرسبي تشيكن', 11500)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000&auto=format&fit=crop" alt="ترافل فرايز">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>ترافل بارميزان فرايز</h3>
+                        <span class="price">7,000 د.ع</span>
+                    </div>
+                    <p>بطاطا ذهبية مقرمشة مغطاة بجبنة البارميزان الإيطالية وزيت الكمأة الفاخر والأعشاب.</p>
+                    <button class="add-btn" onclick="addToCart('ترافل بارميزان فرايز', 7000)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="menu-card reveal">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=1000&auto=format&fit=crop" alt="موخيتو فاخر">
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>موخيتو باشن فروت</h3>
+                        <span class="price">5,500 د.ع</span>
+                    </div>
+                    <p>مزيج منعش من فاكهة الباشن فروت الطازجة، أوراق النعناع، الليمون، والمياه الفوارة.</p>
+                    <button class="add-btn" onclick="addToCart('موخيتو باشن فروت', 5500)">إضافة إلى السلة +</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full-width Parallax Banner -->
+    <section class="cinematic-banner">
+        <h2>النار، الشغف، والنكهة المثالية</h2>
+        <p>احجز طاولتك الآن واستمتع بتجربة عشاء راقية وسط أجواء موسيقية هادئة وخدمة استثنائية.</p>
+        <a href="#contact" class="btn-gold">احجز طاولتك</a>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <div class="section-header reveal">
+            <span>لقطات من مطبخنا</span>
+            <h2>المعرض السينمائي</h2>
+        </div>
+        <div class="gallery-grid reveal">
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?q=80&w=800&auto=format&fit=crop" alt="برجر"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?q=80&w=800&auto=format&fit=crop" alt="برجر"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1547584370-2cc98b8b8dc8?q=80&w=800&auto=format&fit=crop" alt="برجر"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=800&auto=format&fit=crop" alt="برجر"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-logo">ORO <span>BURGER</span></div>
+        <p class="footer-info">
+            يومياً من الساعة 1:00 ظهراً حتى 1:00 بعد منتصف الليل<br>
+            للحجز والطلبات: 0780 000 0000 | الشارع الرئيسي، وسط المدينة
+        </p>
+        <div class="copyright">
+            &copy; 2026 أورو برجر. جميع الحقوق محفوظة.
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>سلة طلباتك</h3>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p style="color:#777; text-align:center; margin-top:40px;">السلة فارغة حالياً</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>المجموع:</span>
+                <span id="cartTotal">0 د.ع</span>
+            </div>
+            <button class="btn-gold" style="width:100%; justify-content:center;" onclick="checkout()">إتمام الطلب الآن</button>
+        </div>
+    </div>
+
+    <script>
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            header.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Cart System
+        let cart = [];
+
+        function toggleCart() {
+            document.getElementById('cartDrawer').classList.toggle('active');
+            document.getElementById('cartOverlay').classList.toggle('active');
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            if (!document.getElementById('cartDrawer').classList.contains('active')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+
+            cartCount.textContent = cart.length;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="color:#777; text-align:center; margin-top:40px;">السلة فارغة حالياً</p>';
+                cartTotal.textContent = '0 د.ع';
+                return;
+            }
+
+            let total = 0;
+            cartItemsContainer.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <h4>${item.name}</h4>
+                            <span>${item.price.toLocaleString()} د.ع</span>
+                        </div>
+                        <button class="remove-item" onclick="removeFromCart(${index})">حذف</button>
+                    </div>
+                `;
+            }).join('');
+
+            cartTotal.textContent = total.toLocaleString() + ' د.ع';
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('يرجى إضافة وجبة واحدة على الأقل إلى السلة.');
+                return;
+            }
+            alert('تم استلام طلبك بنجاح! شكراً لاختيارك أورو برجر.');
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+    </script>
+</body>
+</html>
